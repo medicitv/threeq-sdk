@@ -1,12 +1,12 @@
 """
 3Q API Client Service (Singleton)
 
-This module provides a singleton service for the JWT3QClient.
-The client is initialized once and reused across all Django apps
+This module provides a singleton helper for JWT3QClient.
+The client is initialized once and reused across the process
 to maintain token caching and avoid unnecessary logins.
 
 Usage:
-    from threeq.service import get_client
+    from threeq import get_client
 
     client = get_client(
         base_url="https://api.example.com",
@@ -28,8 +28,11 @@ class JWT3QClientService:
     """
     Singleton service for JWT3QClient.
 
-    Ensures only one client instance exists across the entire Django application,
+    Ensures only one client instance exists in the process,
     maintaining token state and session pooling.
+
+    Apps that prefer explicit lifecycle control can construct
+    JWT3QClient directly instead of using this helper.
     """
     _instance: Optional[JWT3QClient] = None
 
@@ -54,12 +57,18 @@ class JWT3QClientService:
             cls._instance = JWT3QClient(*args, **kwargs)
         return cls._instance
 
+    @classmethod
+    def reset(cls) -> None:
+        """Drop the cached instance (useful in tests)."""
+        cls._instance = None
+
 
 def get_client(*args, **kwargs) -> JWT3QClient:
     """
     Get the singleton JWT3QClient instance.
 
-    This is the recommended way to access the 3Q API client throughout your application.
+    This is a convenience helper for process-wide reuse. Prefer
+    constructing JWT3QClient yourself when you need explicit control.
 
     Args:
         token_expiry_buffer: Seconds before expiry to refresh token (default: 60)
