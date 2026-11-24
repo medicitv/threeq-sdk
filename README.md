@@ -30,13 +30,15 @@ response = client.get("/files")
 ```
 
 ```python
-from threeq import get_client
-from threeq.resources import FileResource
+from threeq import FileResource, get_client
 
 client = get_client(base_url="...", username="...", password="...")
 file = FileResource(project_id=9378, file_id=12355901, client=client)
-print(file.duration, file.video_width)
+print(file.title, file.duration, file.video_width)
 ```
+
+`FileResource` always takes an explicit `client` so callers control auth lifecycle
+and do not rely on process-wide singleton state.
 
 ## Development
 

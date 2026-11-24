@@ -1,6 +1,7 @@
 import logging
 from typing import Optional, Dict, Any
-from .service import get_client
+
+from .client import JWT3QClient
 
 logger = logging.getLogger(__name__)
 
@@ -13,7 +14,8 @@ class FileResource:
     as attributes for a clean, SDK-like experience.
 
     Usage:
-        file = FileResource(project_id=9378, file_id=12355901)
+        client = get_client(base_url="...", username="...", password="...")
+        file = FileResource(project_id=9378, file_id=12355901, client=client)
 
         # Data is fetched on first property access
         print(file.title)
@@ -34,20 +36,29 @@ class FileResource:
         'includeTextTracks': False
     }
 
-    def __init__(self, project_id: int, file_id: int, params: Optional[Dict[str, Any]] = None, client=None):
+    def __init__(
+        self,
+        project_id: int,
+        file_id: int,
+        client: JWT3QClient,
+        params: Optional[Dict[str, Any]] = None,
+    ):
         """
         Initialize a FileResource.
 
         Args:
             project_id: The 3Q project ID
             file_id: The file ID within the project
+            client: Authenticated JWT3QClient instance (required)
             params: Optional query parameters to override defaults
-            client: Optional client instance (uses singleton by default)
         """
+        if client is None:
+            raise TypeError("FileResource requires an explicit JWT3QClient instance")
+
         self.project_id = project_id
         self.file_id = file_id
         self.params = {**self.default_params, **(params or {})}
-        self._client = client or get_client()
+        self._client = client
 
         # Cache for API response data
         self._raw_response: Optional[Dict[str, Any]] = None
@@ -151,6 +162,11 @@ class FileResource:
     def metadata(self) -> Dict[str, Any]:
         """Get the file metadata (title, description, tags, etc.)."""
         return self.result.get('metadata', {})
+
+    @property
+    def title(self) -> Optional[str]:
+        """Get the file title from metadata."""
+        return self.metadata.get('title')
 
     @property
     def properties(self) -> Dict[str, Any]:
