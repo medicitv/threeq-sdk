@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "threeq"
-version = "0.1.0"
+version = "0.1.2"
 description = "Python SDK wrapping the 3Q CDN API v3 (JWT auth, resources)"
 authors = [
     {name = "Victor Pongnian", email = "vpongnian@medici.tv"},
